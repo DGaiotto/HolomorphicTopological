@@ -49,8 +49,8 @@ A differential form is a function with values in the Grassmann algebra on finite
   `Analysis/Enveloped.lean`), also for integrals over one variable (`Analysis/FibreEnvelope.lean`).
 - **Limits on a diagonal.** Kernels which concentrate on a diagonal (`Analysis/Diagonal.lean`) or on the diagonal of a linear subspace (`Analysis/DefectDiagonal.lean`).
 - **Integrals over the time** of $`t^re^{-a/t}`$, as in heat kernels (`Analysis/RadialHeatIntegral.lean`, `Analysis/HalfLinePowers.lean`). For a line the integral of the propagator, a multiple of the
-  derivative of the heat kernel, is $`-\frac12\operatorname{sign}x`$ (`integral_lineKernel` in `Analysis/LineKernel.lean`), and for the times up to $`L`$ it is
-  $`-\frac12\operatorname{sign}x+\frac12\operatorname{erf}(x/\sqrt L)`$ (`integral_lineKernel_jump` in `Analysis/JumpFunction.lean`).
+  derivative of the heat kernel, is $`-\frac12\mathrm{sign}x`$ (`integral_lineKernel` in `Analysis/LineKernel.lean`), and for the times up to $`L`$ it is
+  $`-\frac12\mathrm{sign}x+\frac12\mathrm{erf}(x/\sqrt L)`$ (`integral_lineKernel_jump` in `Analysis/JumpFunction.lean`).
 - **Chains.** For a semigroup under convolution, such as the heat kernels, the integral over the inner points of a chain is the kernel for the sum of the times (`lintegral_chain` in
   `Analysis/ConvolutionChain.lean`).
 - **Functions with given holomorphic derivatives normal to a subspace** (`Normal.trace_extend` in `Analysis/NormalJets.lean`), and families of kernels which are bounded on smooth functions
@@ -73,6 +73,11 @@ A differential form is a function with values in the Grassmann algebra on finite
 - **Tensor products.** An element of $`M\otimes V`$ is determined by its coefficients (`Pairing.parameterCoeff_ext`, `Pairing.parameterCoeff_range` in `Fields/ParameterCoefficient.lean`).
 - **Supertraces** of matrices whose basis vectors have parities. The supertrace is cyclic if one of the matrices preserves the parity (`superTrace`, `superTrace_comm` in
   `Analysis/SuperTrace.lean`).
+- **Polynomials in even and odd letters.** Homomorphisms and derivations are given by their values on the letters (`Graded.subst`, `Graded.derivation` in `Contraction/Algebra/Parity.lean`), and
+  there are derivatives with a chain rule (`Graded.derivation_chain` in `Contraction/Algebra/PartialDerivatives.lean`).
+- **Homotopies given by formulas,** for the polynomial cochains of the additive group $`\mathbb C^H`$ (`Graded.cochainHomotopy_homotopy` in `Contraction/Algebra/CochainHomotopy.lean`), and for polynomials
+  in $`n`$ vectors with the products of neighbours in a cyclic word as differential (`Graded.wordHomotopy_homotopy` in `Contraction/Algebra/WordHomotopy.lean`). Vector fields with polynomial
+  coefficients act on forms and on cyclic words by Lie derivatives and by contractions (`Graded.fieldLie`, `Graded.fieldContraction` in `Contraction/Algebra/FieldContraction.lean`).
 - **Linear algebra.** The greedy basis of an ordered family of vectors (`Analysis/Greedy.lean`), and a linear system with a small perturbation (`Analysis/Perturbation.lean`).
 
 ## Words, matrices and surfaces
@@ -103,6 +108,11 @@ The mixed propagator (a suggestion of K. Costello), the Laman graphs, the weight
 - **The weights** of Laman graphs as convergent integrals (`Graph.u6` in `Universal/GraphConverge.lean`), their quadratic identities (`Graph.u7` in `Universal/GraphQuadraticInsertion.lean`),
   the limits of the regulated integrals (`Graph.tendsto_WD` in `Universal/GraphBoxLimit.lean`), and the limits of their boundary terms (`Graph.u8d` in
   `Universal/GraphInsertionTheorem.lean`). For the exact statements see the rows U1 to U8 of the [status table](../README.md#status).
+- **Linear changes of the momenta.** A matrix which acts on the momenta and on the shifts of the edges multiplies the integral of a Laman graph without topological directions by one power of its determinant for each loop
+  (`Graph.Iz_matrix` in `Universal/GraphLinearChange.lean`).
+- **Loops.** Without topological directions the weight of a closed loop through all vertices is the determinant of the momenta divided by $`H!`$, up to its sign (`Graph.ClosedLoop.I_eq` in `Universal/GraphCycleWeight.lean`). The number of loops of a
+  Laman graph determines the number of its vertices, and for three holomorphic directions each vertex of a graph with one loop belongs to two edges (`Graph.laman_vertex_eq_of_connected`, `Graph.laman_oneLoop_deg_eq_two` in
+  `Universal/GraphFewLoops.lean`).
 - **Feynman integrals.** The integral of the form $`w_\Gamma[a]`$ of [SPEC.md](../SPEC.md), section 3.2, over the times between $`\varepsilon`$ and $`L`$ is, up to an explicit sign, the integral over
   the positions of the product of the propagators $`P_\varepsilon^L`$ and the test form $`a`$ (`Wick.regulated_edges` in `Universal/WickMaster.lean`).
 
@@ -113,12 +123,17 @@ The mixed propagator (a suggestion of K. Costello), the Laman graphs, the weight
 - **Derivations** with prescribed values on the fields and all their derivatives (`Pairing.Operator.derivation` in `Fields/OperatorDerivations.lean`), evolutionary vector fields, which commute with
   the derivatives and are given by their values on the fields (`Pairing.Operator.PairingData.evolution` in the same file), their commutators (`Fields/EvolutionaryFields.lean`), and variational
   derivatives (`Pairing.Operator.euler` in `Fields/VariationalDerivative.lean`).
+- **Odd derivations which commute with the derivatives**, given by their values on the fields, for example linear differentials on local operators and on interactions (`Pairing.OddJetDeriv` in `Fields/Embeddings/Derivations.lean`), and the
+  polynomials in the derivatives (`Pairing.polyDeriv` in `Fields/Embeddings/Derivatives.lean`).
+- **A basis** of the algebra of local operators, the ordered monomials (`Pairing.algEquivSuperSym` in `Fields/MonomialBasis.lean`), and gradings by weights of the letters, also for interactions
+  (`Pairing.gradeProjAlg`, `Pairing.gradeProjIn` in `Fields/LetterWeights.lean`).
 - **Taylor coefficients** $`\partial^n O/n!`$ of operators, with the Leibniz rule (`Pairing.Operator.taylor`, `Pairing.Operator.taylor_mul` in `Fields/TaylorCoefficients.lean`).
 - **Restriction to a defect.** A local operator of the bulk is determined by the restrictions of the fields and of their derivatives, also of the derivatives normal to the defect
   (`Pairing.Defect.Intrinsic.restrictOp_injective` in `Fields/RestrictedOperators.lean`).
 - **The classical bracket** and the BRST variation generated by a density (`Pairing.Operator.PairingData.fieldVariation` in `Fields/ClassicalBracket.lean`). It squares to zero if the density solves
   the classical master equation (`Pairing.Operator.PairingData.fieldVariation_square` in `Fields/FieldVariation.lean`).
-- **Faithfulness.** An interaction is zero if its integrals on all test fields are zero (`Pairing.Operator.PairingData.integratedClass_eq_zero_iff` in `Fields/Faithfulness.lean`).
+- **Faithfulness.** An interaction is zero if its integrals on all test fields are zero (`Pairing.Operator.PairingData.integratedClass_eq_zero_iff` in `Fields/Faithfulness.lean`). To show that a given interaction is not zero,
+  one can use linear forms from plane waves with odd parameters, whose values on words are integers (`Pairing.WaveModes.form`, `Pairing.WaveModes.top_prod` in `Fields/OddPlaneWaves.lean`).
 
 ## Parameters and perturbations (layer F)
 
@@ -130,6 +145,7 @@ space of couplings, are described by changes of this algebra.
 - **Changes of the parameters** (`Pairing.Quantum.Change` in `Fields/QuantumOddSum.lean`) and the images of couplings (`Pairing.Quantum.transport` in the same file).
 - **First order.** Ideals with the square zero (`Pairing.Infinitesimals` in `Fields/Infinitesimals.lean`), with an odd parameter (`Fields/TangentIdeal.lean`), and the product of two odd
   parameters (`Pairing.Parameters.dual` in `Fields/EvenParameter.lean`).
+- **Even parameters.** Commutative algebras with a nilpotent ideal, their quotients, and truncated polynomials (`Pairing.commParameters`, `Pairing.quotParameters`, `Pairing.mvTruncParameters` in `Fields/ParameterMaps.lean`).
 - **Polarization.** Even parameters which determine the coefficients of a multilinear function (`Pairing.Quantum.exists_polarization` in `Fields/Polarization.lean`).
 
 ## Words, matchings and new theories from old ones (layers F and D)
@@ -145,6 +161,17 @@ A letter is a field or one of its holomorphic derivatives, a word is a product o
   (`Pairing.Operator.MomentumData.consistent_add_iff` in `Fields/AddedPotential.lean`), terms in the last order of the parameters
   (`Pairing.Operator.PairingData.eta_add_last` in `Fields/LastOrderCouplings.lean`), and two topological directions as a holomorphic one, for a nondegenerate pairing
   (`Pairing.Operator.PairingData.converted` in `Fields/ConvertedDirections.lean`, with the theorem `Pairing.Operator.PairingData.Consistent.converted` in `Fields/ConvertedLoops.lean`).
+- **Propagators with derivatives.** Let the fields of a theory be linear combinations of derivatives of the fields of a second theory (`Pairing.JetEmbedding` in `Fields/Embeddings/Maps.lean`). If the map has a left inverse, the
+  brackets of the second theory preserve the functionals of the first one, and they are sums over the same graphs, in which the propagators contain derivatives (`Pairing.JetEmbedding.eta_embedded_eq`,
+  `Pairing.JetEmbedding.eta_mem_range` in `Fields/Embeddings/Brackets.lean`). For $`\hbar=0`$ see `Pairing.JetEmbedding.eta_classical_comm` in `Fields/Embeddings/BinaryBracket.lean`.
+- **A linear differential** $`D`$ in addition to the brackets, as for theories with fields without propagator. If $`D`$ annihilates the propagator, then the Maurer–Cartan operator $`Dg+\eta(g)`$ satisfies the Bianchi identity
+  (`Pairing.JetEmbedding.D_eta_compat` in `Fields/Embeddings/Differential.lean`, `Pairing.ShiftedMCSystem.bianchi` in `Fields/Embeddings/MaurerCartan.lean`), and the steps of the perturbative solution are governed by its linear part
+  (`Pairing.ShiftedMCSystem.exists_lift_iff` in the same file).
+- **The effective action with a linear differential.** Let $`g`$ be a functional of the fields of the first theory above. Let $`Q`$ be an odd linear map of the fields of the second one, which gives zero at one end of a propagator if the other end is a field of the first theory
+  (`Pairing.OddFieldMap.Annihilates` in `Fields/Embeddings/VariedMatchings.lean`), and let $`D`$ be the derivation with the same coefficients. Then the variation of the effective action $`W^L(g)(\phi)`$ along $`Dg`$ is its variation under $`\phi+\theta\,Q\phi`$ (`Pairing.wickAction_varyBy`), and
+  $`Dg+\eta(g)=0`$ if and only if the effective action satisfies the master equation with $`Q`$ at one scale, or at every scale (`Pairing.master_differential_iff`, both in `Fields/Embeddings/EffectiveAction.lean`). This is D4 with a linear differential.
+- **Symmetries.** The brackets commute with the linear maps of the fields which preserve the propagator, and, without topological directions, with invertible linear changes $`A`$ of the holomorphic coordinates, if $`\hbar`$ is multiplied by $`(\det A)^{-1}`$
+  (`Pairing.JetEmbedding.eta_equivariant`, `Pairing.FieldSymmetry.eta_sym` in `Fields/Embeddings/Symmetries.lean`, `Pairing.eta_gl` in `Fields/CoordinateChanges.lean`).
 - **Defects.** Couplings on a defect with some of the fields of the bulk (`Fields/RestrictedLetters.lean`), densities which are linear in the momenta of the defect
   (`Fields/DefectMomentum.lean`), and terms of the bulk which jump at an interface (`Fields/Wall/JumpingTerms.lean`).
 

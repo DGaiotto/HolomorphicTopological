@@ -229,7 +229,7 @@ where $`\omega`$ is the propagator of the normal directions $`\mathbb C^r\times\
 
 | $`(r,s)`$ | $`\omega`$ | |
 | --- | --- | --- |
-| $`(0,1)`$ | $`-\tfrac12\operatorname{sign}u`$ | a jump at an interface |
+| $`(0,1)`$ | $`-\tfrac12\mathrm{sign}u`$ | a jump at an interface |
 | $`(1,0)`$ | $`-1/z`$ | a pole |
 | $`(1,1)`$ | $`\dfrac{\frac12u\,d\bar z-\bar z\,du}{2(\lvert z\rvert^2+u^2)^{3/2}}`$ | $`dz\,\omega`$ is closed outside of the origin, with a nonzero flux, like the field strength of a monopole |
 

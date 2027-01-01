@@ -3,6 +3,9 @@ module
 public import HTProof.Bulk
 public import HTProof.Defect
 public import HTProof.Uniform
+public import HTProof.Contraction.Algebra.CovariantFamilies
+public import HTProof.Contraction.Algebra.FieldContraction
+public import HTProof.Contraction.Algebra.MatrixChanges
 public import HTProof.Examples.AbelianExact
 public import HTProof.Examples.ActionDefect
 public import HTProof.Examples.ChernSimonsDefect
@@ -23,8 +26,15 @@ public import HTProof.Examples.TraceOperators
 public import HTProof.Examples.UniformChernSimons
 public import HTProof.Examples.UniformPhoton
 public import HTProof.Examples.VectorFields
+public import HTProof.Fields.Embeddings.BinaryBracket
+public import HTProof.Fields.Embeddings.Differential
+public import HTProof.Fields.Embeddings.EffectiveAction
+public import HTProof.Fields.Embeddings.Symmetries
+public import HTProof.Fields.LetterWeights
 public import HTProof.Fields.LoopOrder
+public import HTProof.Fields.OddPlaneWaves
 public import HTProof.Fields.SquareZeroLifts
+public import HTProof.Universal.GraphFewLoops
 
 /-! Holomorphic-topological theories. Clients import `HTProof.Bulk`, `HTProof.Defect` for theories with one defect,
 or `HTProof.Uniform` for theories of matrices of all sizes. This file also imports the example theories, so that the

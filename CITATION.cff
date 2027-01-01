@@ -8,7 +8,7 @@ title: "HTProof: a Lean library for holomorphic-topological field theories"
 authors:
   - family-names: Gaiotto
     given-names: Davide
-version: 0.3.0
+version: 0.4.0
 license: Apache-2.0
 repository-code: https://github.com/DGaiotto/HolomorphicTopological
 preferred-citation:
@@ -17,6 +17,6 @@ preferred-citation:
   authors:
     - family-names: Gaiotto
       given-names: Davide
-  version: 0.3.0
-  year: 2026
+  version: 0.4.0
+  year: 2027
   url: https://github.com/DGaiotto/HolomorphicTopological

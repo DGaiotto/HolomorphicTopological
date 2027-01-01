@@ -32,8 +32,9 @@ structure LocalLimit (f : ℕ → E → ℂ) (g : E → ℂ) : Prop where
 
 /-! ### Functions with bounded derivatives -/
 
-theorem BoundedDerivs.mul {f g : E → ℂ} (hf : BoundedDerivs f) (hg : BoundedDerivs g) :
-    BoundedDerivs fun x => f x * g x := by
+/-- The product of two functions with bounded derivatives. -/
+theorem BoundedDerivs.mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f g : E → ℂ}
+    (hf : BoundedDerivs f) (hg : BoundedDerivs g) : BoundedDerivs fun x => f x * g x := by
   have h := hf.enveloped.mul hg.enveloped
   simp only [mul_one] at h
   exact h.boundedDerivs

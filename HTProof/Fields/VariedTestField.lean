@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Analysis.GeneratorMaps
 public import HTProof.Fields.DefectRestriction
 public import HTProof.Fields.WedgeWords
 public import HTProof.Universal.ParametrixJetDifferential
@@ -24,6 +25,25 @@ namespace HTProof.Pairing
 
 open Operator TensorProduct
 open scoped Classical
+
+/-- The ordered product of no coefficients is one. -/
+theorem Koszul.collect_nil {R : Type} [Ring R] [Algebra ℂ R] (f t : Fin 0 → ℕ) (r : Fin 0 → R) :
+    collect f t r Finset.univ = 1 := by
+  rw [collect, indices_univ]
+  simp [koszulPairs]
+
+/-- The first letter of a word, in front of the others. -/
+theorem Koszul.collect_cons {R : Type} [Ring R] [Algebra ℂ R] {k : ℕ} (f t : Fin (k+1) → ℕ)
+    (r : Fin (k+1) → R) : collect f t r Finset.univ = (-1 : ℂ)^(t 0 * ∑ i : Fin k, f i.succ) •
+      (r 0 * collect (fun i => f i.succ) (fun i => t i.succ) (fun i => r i.succ) Finset.univ) := by
+  have hi : indices (Finset.univ : Finset (Fin (k+1))) =
+      0 :: (indices (Finset.univ : Finset (Fin k))).map Fin.succ := by
+    rw [indices_univ, indices_univ, List.ofFn_succ, List.map_ofFn]
+    rfl
+  rw [collect, collect, hi, koszulPairs, pairs_map, List.map_map, indices_prod, List.map_cons,
+    List.prod_cons, List.map_map, mul_smul_comm, smul_smul]
+  congr 2
+  simp only [Function.comp_apply, interchange, Finset.prod_pow_eq_pow_sum, Finset.mul_sum]
 
 namespace TestField
 
@@ -88,6 +108,29 @@ def firstCoeff (σ : Type) [LinearOrder σ] [Fintype σ] :
     Grassmann (Unit ⊕ₗ σ) →ₗ[ℂ] Grassmann σ :=
   (ExteriorAlgebra.map (LinearMap.funLeft ℂ ℂ (TestField.oldParam σ))).toLinearMap ∘ₗ
     Grassmann.contract (Sum.inlₗ ())
+
+namespace TestField
+open Grassmann
+
+/-- The inclusion of the original parameters into the algebra with one more odd parameter. -/
+def oldMap (σ : Type) [LinearOrder σ] : Grassmann σ →ₐ[ℂ] Grassmann (Unit ⊕ₗ σ) :=
+  Grassmann.ext (oldParam σ)
+
+/-- The additional odd parameter `θ`. -/
+def newParam (σ : Type) [LinearOrder σ] : Grassmann (Unit ⊕ₗ σ) := θ (Sum.inlₗ ())
+
+variable {σ : Type} [LinearOrder σ] [Fintype σ]
+
+/-- The coefficient of `θ` in an element without `θ`, and in `θ` times this element. -/
+theorem firstCoeff_oldMap (c : Grassmann σ) :
+    firstCoeff σ (oldMap σ c) = 0 ∧ firstCoeff σ (newParam σ * oldMap σ c) = c := by
+  have h : Grassmann.contract (Sum.inlₗ ()) (oldMap σ c) = 0 :=
+    contract_ext_of_notMem _ (fun _ => Sum.inr_ne_inl) c
+  rw [firstCoeff, LinearMap.comp_apply, LinearMap.comp_apply, h, map_zero, newParam,
+    contract_θ_mul, h, mul_zero, sub_zero, ite_eq_left rfl, one_smul]
+  exact ⟨rfl, relabel_ext (oldParam σ) c⟩
+
+end TestField
 
 /-- The coefficient of the first odd parameter in a value of the action. -/
 abbrev firstPart (σ R : Type) [LinearOrder σ] [Fintype σ] [Ring R] [Algebra ℂ R] :

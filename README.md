@@ -3,6 +3,7 @@
 **A Lean library for proving perturbative existence and deriving algebraic properties
 uniformly for a broad class of holomorphic-topological (HT) theories, with or without an HT defect.** This release covers bulk theories, theories with
 one defect, and theories of matrices for all sizes at once. The couplings of the bulk can also jump at an interface, or contain a field with a source on the defect.
+A second library, `BCOV`, contains BCOV theory on $`\mathbb C^3`$ coupled to holomorphic Chern–Simons theory.
 
 "Theory" and "existence" are meant here for sums over Feynman graphs on flat space, with formal couplings: the sums converge without counterterms and satisfy the graph
 form of the quantum master equation. This is less than a quantum field theory in the sense of Costello and Gwilliam, see
@@ -62,6 +63,10 @@ a term in the bulk is anomaly inflow, after Callan and Harvey. [Sources](#source
    there is one vector field $`\eta_\infty`$ on these couplings. It vanishes if and only if the coupling defines a theory for every size $`N`$ and every $`\hbar`$. The effective action is a sum over the genus and the number of traces, in which $`N`$ enters only through $`\lambda=\hbar N`$.
    For external fields in a fixed block it has a planar limit. There can be several independent sizes. There are versions for supermatrices, where only $`N-M`$ enters, for fields without indices, for example those of a bulk which contains a stack of branes, for
    fundamental fields with products of mesons, and for one defect. The main examples are quiver gauge theories on $`\mathbb C^H\times\mathbb R^T`$. For $`T\ge1`$ all of them are theories for all sizes, and for $`T=0`$ there is a criterion for the arrows.
+9. **[BCOV theory on ℂ³ coupled to holomorphic Chern–Simons theory](docs/BCOV.md).** This is an application, in the library `BCOV`. BCOV theory is the Kodaira–Spencer theory of gravity of Bershadsky, Cecotti, Ooguri and Vafa, here in the form of Costello and Li. They
+   proved that the coupled theory has a unique quantization on flat space, for the gauge algebras $`\mathfrak{gl}(K\vert K)`$ and for all $`K`$ at once. The library contains this theorem for the equation $`D_{t\partial}g+\eta(g)=0`$ on local functionals, where $`D_{t\partial}`$ is a linear differential on the
+   fields with descendants, and shows that this is the quantum master equation for the effective actions, as a sum over graphs. The coupling of the fields of BCOV theory to the gauge field is fixed up to its sign, because it has to cancel an anomaly at one loop. The
+   interactions are given by an explicit recursion, in which each step is a contraction with the Casimir element of $`\mathfrak{sl}(4)`$.
 
 Couplings are formal, with nilpotent coefficients. Only the terms of $`\delta`$ without fields of the defect can have arbitrary coefficients, if $`h+t>0`$ (D12). With a short-distance cutoff the sums over graphs in 3 are sums of the usual Feynman
 integrals, with the propagators in front of the remaining fields, as in Wick's theorem ([FeynmanSums.lean](HTProof/Fields/FeynmanSums.lean)). It is
@@ -76,7 +81,7 @@ The Lean library is called `HTProof`. It uses Lean and Mathlib 4.36 (the mathlib
 [[require]]
 name = "HTProof"
 git = "https://github.com/DGaiotto/HolomorphicTopological"
-rev = "v0.3.0"
+rev = "v0.4.0"
 ```
 
 Start with [`import HTProof.Bulk`](HTProof/Bulk.lean). For a family of bulk HT theories, prove $`\eta(g)=0`$. In Lean this is
@@ -90,13 +95,15 @@ For theories with a defect use [`import HTProof.Defect`](HTProof/Defect.lean). S
 
 For matrices of all sizes use [`import HTProof.Uniform`](HTProof/Uniform.lean), with the [guide](docs/Matrices.md). The quickest way to a theory is a quiver, `import HTProof.Examples.Quivers.Theories`.
 
+For BCOV theory use `import BCOV.TheoremA` for the statements B1 to B4, or `import BCOV` for everything, with the [guide](docs/BCOV.md). The library `BCOV` is built only if you ask for it, with `lake build BCOV`.
+
 The three entry points do not import the example theories, and `HTProof.Bulk` does not import eleven modules about bulk theories which are cited in these documents: `Fields/BracketLoops.lean`
 and `Fields/LoopOrder.lean` (orders of loops, F2), `Fields/SquareZeroLifts.lean` and `Fields/EtaLastOrder.lean` (corrections of
 a coupling in a square-zero ideal and in the last order, D5), `Universal/GraphCycleWeight.lean` and `Universal/GraphTwoEdge.lean`
 (explicit weights, U6), `Fields/InteractionMaps.lean` (the universal property of interactions), `Universal/WickIntegral.lean`,
 `Universal/WickMaster.lean` and `Fields/FeynmanSums.lean` (the regulated sums as sums of Feynman integrals), and `Universal/GaugeHeat.lean` (the formula for $`p_t`$
 in section 1 of SPEC.md). `HTProof.Defect` imports the last five of them and `Fields/EtaLastOrder.lean`.
-`import HTProof` gives everything.
+The general tools for theories whose propagators contain derivatives, for symmetries and for gradings are in modules which no entry point imports, see [General tools](docs/Tools.md). `import HTProof` gives everything except the library `BCOV`.
 
 To build the library and the examples, and to check the axioms:
 
@@ -110,7 +117,12 @@ lake -d scripts/BulkExamples env lean scripts/CheckBulkExamples.lean
 lake -d scripts/DefectExamples env lean scripts/CheckDefectExamples.lean
 ```
 
-With the compiled Mathlib from the cache, `lake build` takes 20 to 25 minutes on 4 cores.
+With the compiled Mathlib from the cache, `lake build` takes 20 to 25 minutes on 4 cores. For the library on BCOV theory there are two more commands:
+
+```sh
+lake build BCOV
+lake env lean BCOV/CheckBCOV.lean
+```
 
 ## Design principles
 
@@ -131,7 +143,7 @@ With the compiled Mathlib from the cache, `lake build` takes 20 to 25 minutes on
 | F | fields as spectators: operators, contraction along a graph, the brackets | U |
 | D | the deformation statements | F |
 
-In the folders `Analysis/` and `Universal/` the separation of A and U from the other layers is strict. Between F and D it is not: 28 files headed layer F import a file of layer D, for
+In the folders `Analysis/`, `Contraction/Algebra/` and `Universal/` the separation of A and U from the other layers is strict. (`Contraction/Algebra/` contains algebra for polynomials in even and odd letters. The library `BCOV` uses it.) Between F and D it is not: 30 files headed layer F import a file of layer D, for
 example `Fields/SourceGraph.lean`. The folder `Uniform/` for matrices of all sizes belongs to F and D. The files on words and surfaces in
 `Strings/` mention no graph and no field, but they use some lemmas on graded algebras from `Fields/`.
 
@@ -149,14 +161,15 @@ and the calculus of variations for polynomial densities.
 - **Couplings which depend on the position** and cancel an anomaly on a defect (anomaly inflow, after Callan and Harvey): Izquierdo–Townsend (hep-th/9307050), Green–Harvey–Moore (hep-th/9605033), Costello (arXiv:1610.04144), Costello–Paquette (arXiv:2001.02177), Gaiotto–Lee–Wu (arXiv:2003.06694), Ashwinkumar–Sakamoto–Yamazaki (arXiv:2309.14412) and Bittleston–Costello–Zeng (arXiv:2412.02680).
 - **Two topological directions as a holomorphic direction:** Gwilliam–Rabinovich–Williams (arXiv:2107.06734) for all topological-holomorphic theories, after examples of Costello (arXiv:1111.4234, arXiv:1303.2632), Li (arXiv:1612.01292) and others.
 - **Matrices of all sizes:** 't Hooft for the expansion in $`1/N`$, Costello–Li (arXiv:1505.06703) for one quantum master equation for all $`N`$, for holomorphic Chern–Simons theory coupled to BCOV theory, Barannikov (arXiv:1001.5264) and, after Movshev and Schwarz, Ginot–Gwilliam–Hamilton–Zeinalian (arXiv:2108.12109) for cyclic words in the Batalin–Vilkovisky formalism, uniformly in $`N`$, for fields at a point, Zwiebach (hep-th/9705241) for the powers of $`\hbar`$, also for fields without indices (closed strings), Ginzburg (math/0005165), Bocklandt–Le Bruyn (math/0010030) and Schedler (math/0406200) for the closed words of a quiver, Loday–Quillen and Tsygan for the traces of large matrices, Zeng (arXiv:2307.10545) for quivers with fundamental representations, Berkovits–Vafa–Witten (hep-th/9902098) and Vafa (arXiv:1409.1603) for supermatrices, and Budzik–Gaiotto–Kulp–Williams–Wu–Yu (arXiv:2306.01039) for stacks of branes and for local operators at large $`N`$.
+- **BCOV theory on ℂ³:** the theorems on existence and uniqueness are those of Costello–Li (arXiv:1505.06703), and the statement on the cubic interaction is a lemma there, up to equivalence. The [guide](docs/BCOV.md#comparison-with-the-paper-of-costello-and-li) lists the differences.
 - **What is different here:** all signs in the sums over graphs for $`\eta`$ and $`\eta_Y`$ are fixed, the graph form of the master equation is equivalent to $`\eta(g)=0`$, with a defect to $`\eta(g)=0`$ and $`\eta_Y(g,\delta)=0`$, and Lean checks the proofs. As in the papers of Gaiotto–Kulp–Wu and Wang–Williams, all $`(H,T)`$ are treated at once. The theorems cover one flat defect of any dimension and interfaces between two couplings of the same fields, also in theories which are not topological. For topological theories with a defect the convergence was known, see [docs/Sources.md](docs/Sources.md#defects). For matrices one equation in cyclic words, with a defect a pair of equations, is the condition for all sizes. Costello–Li (arXiv:1505.06703, Definition-Lemma 4.2.6) prove this for holomorphic Chern–Simons theory coupled to BCOV theory. Here it is proved for the sums over graphs, for any fields and all $`(H,T)`$. What is weaker: space and the defects are flat, the couplings are formal, and the theorems are about sums over graphs, not about functionals, the renormalization group flow or factorization algebras ([docs/Existence.md](docs/Existence.md)). Several of these papers prove more, for example on curved spaces, with factorization algebras of observables, or with the uniqueness of the quantization.
 
 ## Status
 
-All names in the Lean column except `BulkExamples.coverage` and `DefectExamples.coverage` are in the namespace `HTProof`, so `Graph` stands for `HTProof.Graph` and so on. Names without a prefix in the
+All names in the Lean column except `BulkExamples.coverage`, `DefectExamples.coverage` and those in the rows B1 to B6 are in the namespace `HTProof`, so `Graph` stands for `HTProof.Graph` and so on. Names without a prefix in the
 rows F2 and D5, and `wick_pair_iff` in the row after D5, are in `HTProof.Pairing.Operator.PairingData`. $`\lvert\Gamma_0\rvert`$ is the number of vertices. In the rows D3 and D4 and in the row after D5 "defect" means the left side of
 the master equation as a sum over graphs (SPEC.md, section 4.3), not a defect of a theory. In the rows D8 to D22 this left side is called the anomaly, and $`p=h+t`$ is the dimension of the defect.
-The names in the rows M1 to M9 and in the last row are in `HTProof.Uniform`.
+The names in the rows M1 to M9 and in the row after them are in `HTProof.Uniform`, and those in the rows B1 to B6 in the namespace `BCOV` of the library `BCOV`.
 
 | Statement of SPEC.md | State | Lean |
 | --- | --- | --- |
@@ -199,6 +212,12 @@ The names in the rows M1 to M9 and in the last row are in `HTProof.Uniform`.
 | M8 | Proved as stated. The part M4 (c) is proved for the bulk. The planar limit in M3, the walls in M6 and the part of M4 (c) on loops are proved for matrices without singlets and mesons. | `singletValue_product`, `singletEta_ev`, `singletEta_unique`, `singletEta_square`, `singletSolution_iff`, `singletAction_ev_parts`, `singletEta_eq_zero_iff_parts`, `singletEta_genus`, `singlet_spectators`, `singletDifferential_square`, `SingletSpace.ext_ev`, `singletDefectEta_ev`, `singletDefectEta_unique`, `singletDefectSolution_iff`, `singletDefectAction_ev_parts`, `singletDefectEta_eq_zero_iff_parts`, `singletDefectEta_genus`, `singletSource_ev`, `singletSolution_super`, `singletDefectSolution_super` |
 | M9 | Proved as stated. The part M4 (c) is proved for the bulk. | `mesonValue_product`, `mesons_surjective`, `Space.mesons_ev`, `mesonEta_ev`, `mesonEta_unique`, `mesonEta_mesons`, `mesonEta_square`, `mesonSolution_iff`, `mesonOrder_matching`, `mesonAction_ev_parts`, `mesonEta_eq_zero_iff_parts`, `mesonEta_order`, `mesonEta_eq_zero_iff_order`, `meson_spectators`, `mesonDifferential_mesons`, `mesonVariation_lift`, `mesonDifferential_square`, `MesonSpace.ext_ev`, `mesonDefectEta_ev`, `mesonDefectEta_unique`, `mesonDefectSolution_iff`, `mesonDefectAction_ev_parts`, `mesonDefectEta_eq_zero_iff_parts`, `mesonDefectEta_eq_zero_iff_order`, `mesonSolution_super`, `mesonDefectSolution_super`, `singletMesonSolution_iff`, `singletMesonDefectSolution_iff` |
 | Examples for all sizes | Quiver gauge theories on $`\mathbb C^H\times\mathbb R^T`$ with even matter fields and any superpotential, chiral matter on a surface, and interfaces at which the level jumps. Chern–Simons theory of $`\mathfrak{gl}_N`$ for $`T\ge2`$ and odd $`H+T`$. A gauge field of $`\mathfrak u(1)`$ with $`N\times N`$ matter on $`\mathbb C`$, which is not a theory: the loop of the matter field gives an anomaly with the factor $`\nu^2`$. | `Quiver.quiver_eta`, `Quiver.quiver_iff`, `Quiver.quiver_solution`, `Quiver.quiver_topological`, `Quiver.quiver_mesons`, `Quiver.quiver_mesons_iff`, `Quiver.surface_eta`, `Quiver.surface_iff`, `Quiver.surface_solution`, `Quiver.interface_iff`, `Quiver.interface_theory_iff`; `ChernSimons.chernSimons_uniform`; `Photon.photon_uniform` |
+| B1 | Proved. A quantization has the meaning of section 9 of SPEC.md: it is a series of local functionals with constant coefficients on flat space, and it solves the equation there for local functionals, in which the brackets are sums over graphs. For its effective actions see B6. Changes of the coordinates which are not linear and compact Calabi–Yau manifolds are not treated. | `exists_quantization_iff`, `critical_of_solution`, `criticalCouplingSq_eq_one`, `squareGraphWeight_eq`, `HTProof.Graph.I_cycle` |
+| B2 | Proved. Homotopies between homotopies are not treated. | `quantization_unique`, `Homotopy` |
+| B3 | Proved. | `exists_quantization_tower`, `AdmissibleQuantizationTower` |
+| B4 | Proved. $`L(v)`$ and $`I(v)`$ are defined for every vector field with polynomial coefficients. | `recursion`, `recursion_succ`, `recursion_isApproximation`, `recursion_stable`, `recursiveSolution_isQuantization`, `Recursion.lie_toUniv`, `Recursion.casimirIn_homotopy`, `Recursion.isCovariant` |
+| B5 | Proved. This is about the cubic interaction only. | `IsQuantization.cubic_eq`, `kodairaSpencerCubic` |
+| B6 | Proved, for sums over graphs as in the rows D2 to D4. In Lean the test fields are those of the theory with two fields $`\tilde\alpha_I`$, $`\alpha_I`$ in place of $`\mu_{I,0}`$. For $`\alpha=0`$ they are the fields of BCOV theory, with $`\tilde\alpha_I=\mu_{I,0}`$. This is a case of a theorem for linear differentials which give zero at each end of the propagators, for all $`H+T>0`$. | `IsQuantization.masterEquation`, `isQuantization_iff_masterEquation`, `etaTot_eq_zero_iff`, `IsQuantization.effectiveActions`, `HTProof.Pairing.master_differential_iff` |
 
 Where to look, under `HTProof/`:
 
@@ -235,6 +254,7 @@ Where to look, under `HTProof/`:
 - **Examples for all sizes.** `Examples/Quivers/`: `Anomaly.lean` (the criterion), `Theories.lean`, `Levels.lean` (chiral matter on a surface), `Interface.lean`, `LocalOperators.lean`, `Mesons.lean`; `Examples/UniformChernSimons.lean`,
   `Examples/UniformPhoton.lean`.
 - **The interface for one defect.** `Defect.lean`, `Defect/Theory.lean`, `Defect/Point.lean`, `Defect/Interface.lean`, `Defect/Background.lean`, `Defect/Operations.lean`.
+- **B1–B6.** The library `BCOV`, in the folder [BCOV](BCOV). The [guide](docs/BCOV.md#where-to-look) lists its files. Theories whose propagators contain derivatives, linear differentials and symmetries are in `Fields/Embeddings/`, the general theorem for B6 in `Fields/Embeddings/EffectiveAction.lean`, see [General tools](docs/Tools.md#words-matchings-and-new-theories-from-old-ones-layers-f-and-d).
 
 ## Who wrote this
 
@@ -247,15 +267,15 @@ a missing reference or a wrong credit, please open an [issue](https://github.com
 
 Most of the library formalizes known results, see [Sources](#sources). For some statements we have found no written proof in the form which is proved here, for example that
 with a defect the graph form of the master equation is equivalent to $`\eta(g)=0`$ and $`\eta_Y(g,\delta)=0`$ in all dimensions, or that for matrices of any fields and in all
-dimensions one equation in cyclic words is the condition for all sizes. (For holomorphic Chern–Simons theory coupled to BCOV theory Costello and Li prove such a statement, see [Sources](#sources).) Lean has checked the proofs, but no person has worked
-through them yet. So we do not present them as new scientific results, and we claim no priority. If you know a source, please tell us, and we will add it. If you later find a
+dimensions one equation in cyclic words is the condition for all sizes. (For holomorphic Chern–Simons theory coupled to BCOV theory Costello and Li prove such a statement, see [Sources](#sources).) Another example is
+the explicit recursion for the interactions in the library `BCOV`. Lean has checked the proofs, but no person has worked through them yet. So we do not present them as new scientific results, and we claim no priority. If you know a source, please tell us, and we will add it. If you later find a
 proof which people can read, please tell us too, and we will link to it.
 
 ## How to cite
 
 For a result which was known before, please cite the papers from which it comes, see [Sources](#sources). The library can be cited as software:
 
-D. Gaiotto, *HTProof: a Lean library for holomorphic-topological field theories*, version 0.3.0, 2026.
+D. Gaiotto, *HTProof: a Lean library for holomorphic-topological field theories*, version 0.4.0, 2027.
 https://github.com/DGaiotto/HolomorphicTopological
 
 ## License

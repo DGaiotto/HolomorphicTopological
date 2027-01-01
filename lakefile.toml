@@ -1,5 +1,5 @@
 name = "HTProof"
-version = "0.3.0"
+version = "0.4.0"
 description = "Holomorphic-topological quantum field theories, with or without a defect"
 license = "Apache-2.0"
 defaultTargets = ["HTProof"]
@@ -16,3 +16,9 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "HTProof"
+
+# BCOV theory on ℂ³ coupled to holomorphic Chern–Simons theory. Build it with `lake build BCOV`.
+[[lean_lib]]
+name = "BCOV"
+srcDir = "BCOV"
+leanOptions = {maxSynthPendingDepth = 3}

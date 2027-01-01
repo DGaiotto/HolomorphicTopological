@@ -14,7 +14,8 @@ run_cmd do
     unless (`HTProof).isPrefixOf mod do continue
     modules := modules + 1
     for dep in data.imports do
-      let lower := (`HTProof.Analysis).isPrefixOf mod
+      -- `HTProof/Contraction/Algebra` is layer A, like `HTProof/Analysis`
+      let lower := (`HTProof.Analysis).isPrefixOf mod || (`HTProof.Contraction.Algebra).isPrefixOf mod
       let fields := #[`HTProof.Fields, `HTProof.Bulk, `HTProof.Defect, `HTProof.Examples, `HTProof.Strings, `HTProof.Point,
         `HTProof.Uniform].any (·.isPrefixOf dep.module)
       if (lower && (`HTProof.Universal).isPrefixOf dep.module) ||
